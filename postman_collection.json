@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "Blood Donation Platform API",
+    "description": "Complete Postman collection for the Blood Donation Platform backend (/api/v1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "hospitalToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "responseId", "value": "" },
+    { "key": "donationId", "value": "" },
+    { "key": "hospitalId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "reportId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System & Meta",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Blood Groups & Matrix", "request": { "method": "GET", "url": "{{baseUrl}}/meta/blood-groups" } }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"donor@example.com\",\n  \"password\": \"Password@123\",\n  \"name\": \"Jane Donor\",\n  \"phone\": \"+919876543210\",\n  \"dob\": \"1995-05-15\",\n  \"gender\": \"female\",\n  \"bloodGroup\": \"O-\",\n  \"city\": \"Bengaluru\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"donor.one@blooddonation.local\",\n  \"password\": \"Donor@123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/auth/refresh-token"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        },
+        {
+          "name": "Logout All",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout-all"
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"VERIFICATION_TOKEN\"\n}" },
+            "url": "{{baseUrl}}/auth/verify-email"
+          }
+        },
+        {
+          "name": "Resend Verification",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"donor@example.com\"\n}" },
+            "url": "{{baseUrl}}/auth/resend-verification"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"donor@example.com\"\n}" },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"RESET_TOKEN\",\n  \"newPassword\": \"NewPassword@123\"\n}" },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Password@123\",\n  \"newPassword\": \"NewPassword@123\"\n}" },
+            "url": "{{baseUrl}}/auth/change-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (Me)",
+      "item": [
+        { "name": "Get Profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me" } },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\"\n}" },
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        { "name": "Delete Account", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me" } },
+        {
+          "name": "Update Location",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"lat\": 12.9716,\n  \"lng\": 77.5946,\n  \"city\": \"Bengaluru\"\n}" },
+            "url": "{{baseUrl}}/users/me/location"
+          }
+        },
+        {
+          "name": "Toggle Availability",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"isAvailable\": true\n}" },
+            "url": "{{baseUrl}}/users/me/availability"
+          }
+        },
+        {
+          "name": "Register Device Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"sample-fcm-device-token-123456\",\n  \"platform\": \"android\"\n}" },
+            "url": "{{baseUrl}}/users/me/device-tokens"
+          }
+        },
+        { "name": "Remove Device Token", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me/device-tokens/TOKEN_ID" } },
+        { "name": "Check Eligibility", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me/eligibility" } },
+        { "name": "My Donations", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me/donations?page=1&limit=20" } },
+        { "name": "My Points", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me/points?page=1&limit=20" } },
+        { "name": "My Badges", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/users/me/badges" } }
+      ]
+    },
+    {
+      "name": "Blood Requests & Responses",
+      "item": [
+        {
+          "name": "Create Blood Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientName\": \"Ramesh Kumar\",\n  \"bloodGroup\": \"A+\",\n  \"unitsNeeded\": 2,\n  \"urgency\": \"critical\",\n  \"lat\": 12.9716,\n  \"lng\": 77.5946,\n  \"address\": \"Ward 3, City Hospital\",\n  \"city\": \"Bengaluru\",\n  \"contactPhone\": \"+919900011223\",\n  \"note\": \"Urgent surgery requirement\"\n}"
+            },
+            "url": "{{baseUrl}}/blood-requests"
+          }
+        },
+        { "name": "List Blood Requests", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests?status=open&page=1&limit=20" } },
+        { "name": "My Blood Requests", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/mine" } },
+        { "name": "Nearby Compatible Requests", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/nearby?radiusKm=15" } },
+        { "name": "Get Request Detail", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/{{requestId}}" } },
+        { "name": "Update Request", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"unitsNeeded\": 3\n}" }, "url": "{{baseUrl}}/blood-requests/{{requestId}}" } },
+        { "name": "Cancel Request", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/{{requestId}}/cancel" } },
+        { "name": "Fulfil Request", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/{{requestId}}/fulfil" } },
+        { "name": "Manual Escalate", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/{{requestId}}/escalate" } },
+        {
+          "name": "Respond to Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"accepted\",\n  \"note\": \"Arriving in 15 mins\"\n}" },
+            "url": "{{baseUrl}}/blood-requests/{{requestId}}/responses"
+          }
+        },
+        { "name": "List Request Responses", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/{{requestId}}/responses" } },
+        { "name": "Withdraw Response", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/blood-requests/{{requestId}}/responses/{{responseId}}" } },
+        {
+          "name": "Report Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Fake emergency\",\n  \"description\": \"Suspicious contact details\"\n}" },
+            "url": "{{baseUrl}}/blood-requests/{{requestId}}/reports"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hospitals & Donations",
+      "item": [
+        {
+          "name": "Register Hospital",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newhospital@example.com\",\n  \"password\": \"Hospital@123\",\n  \"name\": \"Hope Blood Bank\",\n  \"phone\": \"+918040001234\",\n  \"address\": \"12 Residency Rd\",\n  \"city\": \"Bengaluru\",\n  \"licenseNumber\": \"KA-BB-999\",\n  \"lat\": 12.97,\n  \"lng\": 77.60\n}"
+            },
+            "url": "{{baseUrl}}/hospitals/register"
+          }
+        },
+        { "name": "List Hospitals", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/hospitals" } },
+        { "name": "Nearby Hospitals", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/hospitals/nearby?lat=12.9716&lng=77.5946&radiusKm=25" } },
+        { "name": "Hospital Detail", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/hospitals/{{hospitalId}}" } },
+        { "name": "Update My Hospital", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"phone\": \"+918040005555\"\n}" }, "url": "{{baseUrl}}/hospitals/me" } },
+        { "name": "Get My Inventory", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }], "url": "{{baseUrl}}/hospitals/me/inventory" } },
+        { "name": "Update Inventory Unit", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"unitsAvailable\": 12\n}" }, "url": "{{baseUrl}}/hospitals/me/inventory/O-" } },
+        { "name": "Get Routed Requests", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }], "url": "{{baseUrl}}/hospitals/me/requests" } },
+        { "name": "Accept Request From Stock", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }], "url": "{{baseUrl}}/hospitals/me/requests/{{requestId}}/accept" } },
+        { "name": "Hospital Donations", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }], "url": "{{baseUrl}}/hospitals/me/donations" } },
+        {
+          "name": "Record Donation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{hospitalToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"requestId\": \"{{requestId}}\",\n  \"donorId\": \"{{userId}}\",\n  \"bloodGroup\": \"O-\",\n  \"units\": 1\n}" },
+            "url": "{{baseUrl}}/donations"
+          }
+        },
+        { "name": "Confirm Donation", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }], "url": "{{baseUrl}}/donations/{{donationId}}/confirm" } },
+        { "name": "Reject Donation", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Low hemoglobin\"\n}" }, "url": "{{baseUrl}}/donations/{{donationId}}/reject" } },
+        { "name": "Get Donation Detail", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{hospitalToken}}" }], "url": "{{baseUrl}}/donations/{{donationId}}" } }
+      ]
+    },
+    {
+      "name": "Notifications & Gamification",
+      "item": [
+        { "name": "List Notifications", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark Notification Read", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/notifications/{{notificationId}}/read" } },
+        { "name": "Mark All Read", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/notifications/read-all" } },
+        { "name": "Delete Notification", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/notifications/{{notificationId}}" } },
+        { "name": "Leaderboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/leaderboard?page=1&limit=20" } },
+        { "name": "Badges", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/badges" } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "List Users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/users" } },
+        { "name": "User Detail", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/users/{{userId}}" } },
+        { "name": "Update User Status", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\"\n}" }, "url": "{{baseUrl}}/admin/users/{{userId}}/status" } },
+        { "name": "List Hospitals", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/hospitals" } },
+        { "name": "Verify Hospital", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"approved\"\n}" }, "url": "{{baseUrl}}/admin/hospitals/{{hospitalId}}/verification" } },
+        { "name": "List Blood Requests", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/blood-requests" } },
+        { "name": "Update Blood Request Status", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"cancelled\"\n}" }, "url": "{{baseUrl}}/admin/blood-requests/{{requestId}}/status" } },
+        { "name": "List Donations", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/donations" } },
+        { "name": "Adjust Points", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"points\": 50,\n  \"reason\": \"community_bonus\",\n  \"description\": \"Volunteer drive\"\n}" }, "url": "{{baseUrl}}/admin/points/adjust" } },
+        { "name": "Platform Stats", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/stats" } },
+        { "name": "List Reports", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/reports" } },
+        { "name": "Resolve Report", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"resolved\",\n  \"resolutionNote\": \"Verified and closed\"\n}" }, "url": "{{baseUrl}}/admin/reports/{{reportId}}" } },
+        { "name": "Get Settings", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/settings" } },
+        { "name": "Update Settings", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"donor_cooldown_days\": 90,\n  \"points_per_donation\": 100\n}" }, "url": "{{baseUrl}}/admin/settings" } },
+        { "name": "Audit Logs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/audit-logs" } }
+      ]
+    }
+  ]
+}
+
